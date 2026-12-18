@@ -1,10 +1,35 @@
 # Commonpot
 
-Commonpot helps you decide which bills to pay today, how much to set aside until your next paycheck, and what you can still spend this month. You can track personal and work expenses in one budget and view them separately.
+Commonpot helps you decide which bills to pay today, how much to set aside until your next paycheck, and what you can still spend.
 
-[Try the Commonpot prototype](https://commonpot-budget.wepm-7190.chatgpt.site/)
+The local Next.js app shows a sample paycheck and bill breakdown. It works without a database, Railway account, or environment variables. See the [technical architecture](docs/architecture.md) and [database design](docs/database-design.md) for the planned application.
 
-This repository includes a proposed [technical architecture](docs/architecture.md) and [database design](docs/database-design.md) with runnable SQL checks. The proof of concept runs on the linked site. There’s no application code to run locally yet.
+## Run locally
+
+Use Node.js 24 and npm. If you use nvm, run `nvm use` in the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). Stop the server with Ctrl+C before running the checks.
+
+## Verify changes
+
+```sh
+npx playwright install chromium
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Install Chromium once and again after Playwright upgrades. The smoke tests start a local server on port 3100 and check touch and keyboard interaction at 390px and 768px. Run `npm start` after a successful build to preview production locally.
+
+## Hosted prototype
+
+[Try the interactive proof of concept](https://commonpot-budget.wepm-7190.chatgpt.site/). The following walkthrough describes the hosted prototype. Full planning and CSV imports are scheduled for later development phases.
 
 ## Start with Payday
 
