@@ -1,2 +1,14 @@
 # Local planning notes
 /docs/requirements.md
+
+# Next.js, dependencies and local test output
+/node_modules/
+/.next/
+/out/
+/next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+/test-results/
+/playwright-report/
+npm-debug.log*
