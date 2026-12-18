@@ -4,7 +4,7 @@ Commonpot helps you decide which bills to pay today, how much to set aside until
 
 [Try the Commonpot prototype](https://commonpot-budget.wepm-7190.chatgpt.site/)
 
-This repository currently contains the README and license. The proof of concept runs on the linked site. There’s no application code to run locally yet.
+This repository includes a proposed [technical architecture](docs/architecture.md) and [database design](docs/database-design.md) with runnable SQL checks. The proof of concept runs on the linked site. There’s no application code to run locally yet.
 
 ## Start with Payday
 
