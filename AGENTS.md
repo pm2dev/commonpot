@@ -2,6 +2,10 @@
 
 Build a touch-first personal budgeting app around one paycheck at a time. Start with the [architecture](docs/architecture.md) and [database design](docs/database-design.md) when working on financial workflows.
 
+## Development workflow
+
+Follow the [development workflow](docs/development-workflow.md). Start each issue on a dedicated branch from `origin/develop`. Squash feature PRs into `develop` and use a merge commit for release PRs from `develop` to `main`. Both stages require passing checks, Codex review and explicit owner approval. Never push directly to either shared branch.
+
 ## Agent skills
 
 ### Issue tracker
