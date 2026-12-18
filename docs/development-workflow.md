@@ -15,6 +15,16 @@ Work moves from an issue branch into `develop`, then from `develop` into `main` 
 4. Run the [Codex code review](../.agents/skills/code-review/SKILL.md) against `origin/develop`. Check the diff against the issue and [coding standards](../AGENTS.md). Resolve findings and rerun affected checks after changes.
 5. Verify the PR target and latest commit, mark it ready and obtain explicit owner approval. Squash merge only after checks pass. Confirm the merge on GitHub and record the result on the issue.
 
+### Clean up after a verified merge
+
+Keep `develop` and `main` permanently, including after a release. Delete merged feature, fix and documentation branches locally and on GitHub. No archive branch is needed.
+
+1. Confirm GitHub shows the PR merged into `develop` and the merge commit is in `origin/develop`. Compare the remaining branch tips with the PR's final head commit. Squash merges create a new commit, so the original head may lack a direct ancestry link to `develop`.
+2. Preserve any newer work. Check for dependent PRs and active worktrees. Review abandoned or unmerged branches separately. Closing an issue alone never triggers deletion.
+3. Switch off the issue branch and fast-forward local `develop`. Delete the remote branch if it still exists and remove the verified local branch. Prune stale remote references and confirm the issue branch is gone. Record verification and close the completed issue.
+
+Enable GitHub's automatic deletion of merged head branches only after verifying deletion protection for both shared branches under [Issue #34](https://github.com/pm2dev/commonpot/issues/34). Until then, delete merged issue branches manually. Local cleanup remains necessary either way.
+
 ## 2. Validate the integrated application
 
 Once [Railway environments](https://github.com/pm2dev/commonpot/issues/4) are configured, a merge into `develop` automatically deploys to development. Verify the deployed revision, migration results and health check. Exercise affected workflows with synthetic data on phone and tablet layouts. Record integration and user acceptance results. Fix regressions through new issue branches and repeat verification.
