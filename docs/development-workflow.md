@@ -36,8 +36,23 @@ Once [Railway environments](https://github.com/pm2dev/commonpot/issues/4) are co
 3. Resolve defects through `develop`. If the release changes, repeat review and verification for the updated revision. Obtain separate owner approval for production.
 4. Use a merge commit to preserve shared ancestry. After Railway deploys `main`, confirm the production revision and health, run a non-destructive smoke check and record the outcome. Follow the release rollback plan if verification fails.
 
+## Automated checks
+
+[Pull request checks](../.github/workflows/checks.yml) runs the same suite for PRs targeting `develop` and `main`. Opening a draft, pushing commits, reopening a PR or marking it ready for review starts a run. A newer run replaces an in-progress run for that PR. Each job installs dependencies with `npm ci` using Node from [.nvmrc](../.nvmrc). Jobs report independently so one failure leaves the other results visible.
+
+For [branch protection](https://github.com/pm2dev/commonpot/issues/34), select these three GitHub Actions check names on both branches. Keep the names stable.
+
+| Check name | Run locally after `npm ci` |
+| --- | --- |
+| `Code and build` | `npm run lint && npm run typecheck && npm run build` |
+| `PostgreSQL migrations` | Start Docker with Compose v2 and run `npm run test:db`. The suite creates and removes a disposable database. |
+| `Chromium smoke tests` | Run `npx playwright install chromium` then `npm test`. On Linux use `npx playwright install --with-deps chromium` to install system dependencies too. |
+
+Run from the repo root with port 3100 free. The browser suite exercises keyboard and touch controls and checks for overflow at 390px and 768px. The database suite checks repeat migrations, exact cents, calendar dates, role permissions and workspace isolation. Neither suite needs Railway credentials or live data.
+
+Open the failed job in the PR’s Checks tab, reproduce the failure locally, then push the fix to the same branch. Verify all three results on the latest commit. If a run is missing, cancelled or blocked, resolve the cause before merging.
+
 ## Phase 0 enforcement
 
-- [Issue #3](https://github.com/pm2dev/commonpot/issues/3) tracks GitHub Actions checks on both PR targets. Until CI is available, record equivalent local checks and any gaps. A missing check is never evidence of a passing run.
 - [Issue #34](https://github.com/pm2dev/commonpot/issues/34) tracks required PRs and status checks, plus protection against direct pushes, force pushes and deletion on both shared branches. Follow these rules manually until enforcement is verified.
 - Document the Codex review and explicit owner approval for each merge. Keep them as manual gates wherever GitHub cannot enforce them. Do not configure an approval requirement that the sole maintainer cannot satisfy on their own PR.
