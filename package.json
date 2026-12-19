@@ -11,10 +11,18 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file=.env.db db/migrate.mjs",
+    "test:db": "node --test db/migrations.test.mjs",
+    "db:init": "node db/init-env.mjs",
+    "db:up": "docker compose --env-file .env.db up -d --wait",
+    "db:down": "docker compose --env-file .env.db down"
   },
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",
+    "postgres": "^3.4.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -24,9 +32,15 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
   }
 }

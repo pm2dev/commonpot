@@ -27,6 +27,36 @@ npm run build
 
 Install Chromium once and again after Playwright upgrades. The smoke tests start a local server on port 3100 and check touch and keyboard interaction at 390px and 768px. Run `npm start` after a successful build to preview production locally.
 
+## Local PostgreSQL
+
+Use Node 24, Docker with Compose v2 and a running Docker engine. After `npm ci`, run these commands at the repository root.
+
+```sh
+npm run db:init
+npm run db:up
+npm run db:migrate
+npm run test:db
+```
+
+- **Initialize once.** The first command creates an ignored `.env.db` from [.env.example](.env.example) with three random passwords. It refuses to overwrite an existing file. Change `DB_PORT` there before startup if port 55432 is busy. Keep the file private and use synthetic data only.
+- **Start and migrate.** PostgreSQL 16 listens on 127.0.0.1. The first startup creates the logins. The bootstrap administrator initializes the volume, `pot_migrator` owns the schema, and `pot_app` has data access only. Use the corresponding password from `.env.db` and database `commonpot`. Never give the web app the migration or administrator credentials.
+- **Verify.** The database test also runs independently after `npm ci` with Docker running. It starts its own temporary Compose project on a random port, applies migrations twice, checks synthetic data and permissions, and removes that project and volume.
+- **Stop and resume.** Run `npm run db:down` to retain the database. Use `npm run db:up` and `npm run db:migrate` when returning. Changing passwords in the file alone does not update an existing volume.
+
+### Reset the disposable database
+
+The first command below permanently deletes this local Compose project's database volume. Use it only when you intend to discard all local database records. Keep `.env.db` for the new volume.
+
+```sh
+docker compose --env-file .env.db down --volumes
+npm run db:up
+npm run db:migrate
+```
+
+### Change the schema
+
+Edit [db/schema.ts](db/schema.ts), then run `npm run db:generate -- --name=describe_change`. Review generated SQL under `drizzle/`, include explicit grants for runtime access where needed, and commit both SQL and metadata. Preserve applied migrations. Run the migration and database tests again. The [reference model](docs/database-design.md) illustrates future features. The initial migration covers workspaces and account opening balances only. Row policies use a transaction-local `pot.user_id` and hide rows when it is absent. The tests use synthetic identities. Connecting this value to a verified Better Auth session and enforcing access in the web app come later.
+
 ## Hosted prototype
 
 [Try the interactive proof of concept](https://commonpot-budget.wepm-7190.chatgpt.site/). The following walkthrough describes the hosted prototype. Full planning and CSV imports are scheduled for later development phases.
