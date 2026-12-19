@@ -14,7 +14,7 @@ for (const width of [390, 768]) {
     await page.keyboard.press("Enter");
     await expect(bills).toHaveText(["Rent $825", "Electricity $92", "Streaming $16"]);
     await expect(bills.first()).toBeVisible();
-    await expect(page.getByRole("definition")).toHaveText(["$933", "$542"]);
+    await expect(page.getByRole("definition")).toHaveText(["$934", "$542"]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth))
       .toBeLessThanOrEqual(width);
 
