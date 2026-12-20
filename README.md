@@ -2,7 +2,9 @@
 
 Commonpot helps you decide which bills to pay today, how much to set aside until your next paycheck, and what you can still spend.
 
-The local Next.js app shows a sample paycheck and bill breakdown. It works without a database, Railway account, or environment variables. See the [technical architecture](docs/architecture.md) and [database design](docs/database-design.md) for the planned application.
+The public home page shows a sample paycheck and bill breakdown. It works without a database, Railway account, or environment variables. See the [technical architecture](docs/architecture.md) and [database design](docs/database-design.md) for the planned application.
+
+[Set up invitation-only accounts](docs/invitations.md) to sign in and open a private workspace. This requires PostgreSQL, Better Auth settings and SMTP for issuing invitations.
 
 ## Run locally
 

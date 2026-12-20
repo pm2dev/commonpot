@@ -12,6 +12,8 @@ const rollback = new Error("Roll back synthetic records");
 try {
   await assert.rejects(sql.begin(async (tx) => {
     await tx`select set_config('pot.user_id', ${owner}, true)`;
+    await tx`insert into identity."user" (id, name, email)
+      values (${owner}, 'Synthetic', ${owner + "@example.test"})`;
     const [workspace] = await tx`
       insert into pot.workspace (owner_id, timezone)
       values (${owner}, 'America/Chicago') returning id
