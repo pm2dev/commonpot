@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="mx-auto max-w-6xl px-6 py-8 md:px-14 md:py-12">
@@ -50,6 +52,7 @@ export default function Home() {
             </ul>
           </details>
         </section>
+        <Link className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#163f34] px-6 font-semibold text-white lg:w-fit" href="/sign-in">Sign in or accept invitation</Link>
       </div>
     </main>
   );

@@ -14,14 +14,17 @@
     "test": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file=.env.db db/migrate.mjs",
-    "test:db": "node --test db/migrations.test.mjs",
+    "test:db": "node --test --test-concurrency=1 db/*.test.mjs",
     "db:init": "node db/init-env.mjs",
     "db:up": "docker compose --env-file .env.db up -d --wait",
-    "db:down": "docker compose --env-file .env.db down"
+    "db:down": "docker compose --env-file .env.db down",
+    "invite": "node db/invite.mjs"
   },
   "dependencies": {
+    "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",
+    "nodemailer": "^10.6.8",
     "postgres": "^3.4.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

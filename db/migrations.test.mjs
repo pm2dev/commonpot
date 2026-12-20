@@ -1,34 +1,10 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { randomBytes, randomUUID } from "node:crypto";
+import { disposableDatabase } from "./disposable.mjs";
 import test from "node:test";
 import postgres from "postgres";
 
 test("a second migration preserves exact cents and the workspace date", async (t) => {
-  const project = "commonpot-test-" + randomUUID();
-  const env = {
-    ...process.env,
-    DB_PORT: "0",
-    // Local migrations must ignore inherited remote connection settings.
-    DB_HOST: "unreachable.invalid",
-    DB_NAME: "wrong_database",
-    RAILWAY_ENVIRONMENT_NAME: "",
-    POSTGRES_PASSWORD: randomBytes(24).toString("hex"),
-    MIGRATION_PASSWORD: randomBytes(24).toString("hex"),
-    APP_PASSWORD: randomBytes(24).toString("hex"),
-  };
-  const compose = (...args) => execFileSync("docker", [
-    "compose", "-p", project, "-f", "compose.yaml", ...args,
-  ], { env, encoding: "utf8" });
-  let sql;
-  t.after(async () => {
-    try {
-      await sql?.end();
-    } finally {
-      compose("down", "--volumes");
-    }
-  });
-  compose("up", "-d", "--wait", "--wait-timeout", "60");
+  const { compose, env, migrate } = disposableDatabase(t);
   await t.test("a bootstrap retry fails without logging plaintext passwords", () => {
     assert.throws(() => compose("exec", "-T", "db", "sh",
       "/docker-entrypoint-initdb.d/01-roles.sh"), /role "pot_migrator" already exists/);
@@ -38,15 +14,14 @@ test("a second migration preserves exact cents and the workspace date", async (t
       assert.equal(logs.includes(password), false, "plaintext password in server logs");
     }
   });
-  env.DB_PORT = compose("port", "db", "5432").trim().split(":").pop();
-  const migrate = () => execFileSync(process.execPath, ["db/migrate.mjs"], { env });
   migrate();
 
-  sql = postgres({
+  const sql = postgres({
     host: "127.0.0.1", port: Number(env.DB_PORT), database: "commonpot",
     user: "pot_app", password: env.APP_PASSWORD, max: 1,
   });
 
+  t.after(() => sql.end());
   const [version] = await sql`show server_version_num`;
   assert.equal(version.server_version_num, "180007");
 
