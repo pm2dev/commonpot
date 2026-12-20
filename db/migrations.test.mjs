@@ -29,6 +29,15 @@ test("a second migration preserves exact cents and the workspace date", async (t
     }
   });
   compose("up", "-d", "--wait", "--wait-timeout", "60");
+  await t.test("a bootstrap retry fails without logging plaintext passwords", () => {
+    assert.throws(() => compose("exec", "-T", "db", "sh",
+      "/docker-entrypoint-initdb.d/01-roles.sh"), /role "pot_migrator" already exists/);
+    const logs = compose("logs", "db");
+    assert.match(logs, /role "pot_migrator" already exists/);
+    for (const password of [env.MIGRATION_PASSWORD, env.APP_PASSWORD]) {
+      assert.equal(logs.includes(password), false, "plaintext password in server logs");
+    }
+  });
   env.DB_PORT = compose("port", "db", "5432").trim().split(":").pop();
   const migrate = () => execFileSync(process.execPath, ["db/migrate.mjs"], { env });
   migrate();

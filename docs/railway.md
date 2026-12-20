@@ -13,6 +13,8 @@ Use Railway environment-local references. Keep secret values out of source, term
 | commonpot-migrations | Same database references, separate MIGRATION_PASSWORD for pot_migrator. No repository trigger or public domain. Set restart policy to NEVER. Run once for each schema change. |
 | First development bootstrap only | On the job, temporarily reference Postgres PGPASSWORD as BOOTSTRAP_PASSWORD and the web APP_PASSWORD as APP_PASSWORD. Remove both references after verification. |
 
+To repeat the synthetic checks after setup, temporarily restore only the web APP_PASSWORD reference on the development migration job. Leave BOOTSTRAP_PASSWORD unset. Run the job below, confirm the synthetic write, isolation and rollback message, then remove APP_PASSWORD even if verification fails. Without APP_PASSWORD the job runs migrations only.
+
 The private hostname check assumes the database service is named Postgres. Railway resolves this name separately per environment. The app never requires the administrator or migration password. Do not pass an administrator DATABASE_URL to the web service.
 
 ## Apply migrations before the application
@@ -33,7 +35,7 @@ The staging directory contains only the job, migrations and dependency manifests
 2. Before release, provision a separate production database and private migration job. Keep bootstrap and synthetic checks disabled on the production job.
 3. Verify different service instance IDs, volume IDs, public origins, private references and credentials. Confirm no public database proxy exists. Use a synthetic marker in an isolated pre-release database to verify the other environment cannot see it, then remove it. Never copy live financial records or production credentials into development.
 4. Follow the [release workflow](development-workflow.md#3-release-to-production). Record the previous healthy deployment ID, migration version and a tested backup. Obtain owner approval for the reviewed release and verify backup restoration before modifying production.
-5. On first setup only, create roles using [the initialization SQL](../db/init.sql) with the production database selected and the two passwords passed through the private administrator session. Apply compatible migrations via the production job. Confirm success before merging the approved release into main. Verify readiness and a non-destructive smoke check after deployment.
+5. On first setup only, create roles using [the initialization script](../db/init.sh) in a private non-interactive administrator session without a TTY. Set PGHOST, PGPORT, POSTGRES_DB and PGPASSWORD for production and supply MIGRATION_PASSWORD and APP_PASSWORD via secret references. Apply compatible migrations via the production job. Confirm success before merging the approved release into main. Verify readiness and a non-destructive smoke check after deployment.
 
 ## Rollback
 
