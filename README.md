@@ -39,9 +39,21 @@ npm run test:db
 ```
 
 - **Initialize once.** The first command creates an ignored `.env.db` from [.env.example](.env.example) with three random passwords. It refuses to overwrite an existing file. Change `DB_PORT` there before startup if port 55432 is busy. Keep the file private and use synthetic data only.
-- **Start and migrate.** PostgreSQL 16 listens on 127.0.0.1. The first startup creates the logins. The bootstrap administrator initializes the volume, `pot_migrator` owns the schema, and `pot_app` has data access only. Use the corresponding password from `.env.db` and database `commonpot`. Never give the web app the migration or administrator credentials.
+- **Start and migrate.** PostgreSQL 18.7 listens on 127.0.0.1. The first startup creates the logins. The bootstrap administrator initializes the volume, `pot_migrator` owns the schema, and `pot_app` has data access only. Use the corresponding password from `.env.db` and database `commonpot`. Never give the web app the migration or administrator credentials.
 - **Verify.** The database test also runs independently after `npm ci` with Docker running. It starts its own temporary Compose project on a random port, applies migrations twice, checks synthetic data and permissions, and removes that project and volume.
 - **Stop and resume.** Run `npm run db:down` to retain the database. Use `npm run db:up` and `npm run db:migrate` when returning. Changing passwords in the file alone does not update an existing volume.
+
+### PostgreSQL 18.7 and readiness
+
+Local Compose and CI use the same PostgreSQL 18.7 release observed on Railway development. If upgrading from version 16, stop the previous Compose service before starting 18.7. The new `pg18` volume is independent of the old `data` volume. Keep your old volume intact and use a logical dump and restore for any records you need. Never attach a 16 data directory directly to version 18.
+
+The example home page still works without a database. For a local readiness check after migration, use the following command in place of `npm run dev`. Only the runtime password and port pass to Next.js.
+
+```sh
+( . ./.env.db && APP_PASSWORD="$APP_PASSWORD" DB_PORT="$DB_PORT" npm run dev )
+```
+
+Visit [/api/health](http://localhost:3000/api/health). Expect HTTP 200 with a working runtime connection and migrated account table, or HTTP 503 when unavailable. See the [Railway runbook](docs/railway.md) for deployment checks.
 
 ### Reset the disposable database
 

@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: "./tests",
   use: { baseURL, hasTouch: true },
   webServer: {
+    env: { APP_PASSWORD: "" },
     command: "npm run dev -- --hostname 127.0.0.1 --port 3100",
     url: baseURL,
   },
