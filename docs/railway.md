@@ -33,9 +33,11 @@ The staging directory contains only the job, migrations and dependency manifests
 
 1. Run the [PR checks](development-workflow.md#automated-checks). Apply backward-compatible migrations before switching web traffic. Verify both the deployed revision and the public /api/health response. Confirm the homepage loads. A readiness probe only checks runtime access to the migrated table.
 2. Before release, provision a separate production database and private migration job. Keep bootstrap and synthetic checks disabled on the production job.
-3. Verify different service instance IDs, volume IDs, public origins, private references and credentials. Confirm no public database proxy exists. Use a synthetic marker in an isolated pre-release database to verify the other environment cannot see it, then remove it. Never copy live financial records or production credentials into development.
+3. Verify different service instance IDs, volume IDs, public origins, private references and credentials. Confirm no public database proxy exists. Never copy live financial records or production credentials into development.
 4. Follow the [release workflow](development-workflow.md#3-release-to-production). Record the previous healthy deployment ID, migration version and a tested backup. Obtain owner approval for the reviewed release and verify backup restoration before modifying production.
-5. On first setup only, create roles using [the initialization script](../db/init.sh) in a private non-interactive administrator session without a TTY. Set PGHOST, PGPORT, POSTGRES_DB and PGPASSWORD for production and supply MIGRATION_PASSWORD and APP_PASSWORD via secret references. Apply compatible migrations via the production job. Confirm success before merging the approved release into main. Verify readiness and a non-destructive smoke check after deployment.
+5. On first setup only, create roles using [the initialization script](../db/init.sh) in a private non-interactive administrator session without a TTY. Set PGHOST, PGPORT, POSTGRES_DB and PGPASSWORD for production and supply MIGRATION_PASSWORD and APP_PASSWORD via secret references. Apply compatible migrations via the production job. Confirm migration success.
+6. Before the first release, use a private administrator session to place a temporary synthetic marker in the newly migrated production database before it holds user data. Confirm it is visible there and absent through the development connection using the same lookup. Remove it even on failure. Stop if either result is unexpected or inconclusive.
+7. Merge the approved release into main only after all checks pass. Verify readiness and a non-destructive smoke check after deployment.
 
 ## Rollback
 
