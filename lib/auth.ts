@@ -21,7 +21,7 @@ export function identity(connection: Pick<ReturnType<typeof open>, "select" | "i
     emailAndPassword: {
       enabled: true, requireEmailVerification: true, autoSignIn: false, minPasswordLength: 12,
     },
-    session: { expiresIn: 7 * 86400, updateAge: 86400 },
+    session: { expiresIn: 7 * 86400, disableSessionRefresh: true },
     logger: { disabled: true },
     rateLimit: { enabled: true },
   });

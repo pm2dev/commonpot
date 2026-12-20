@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import postgres from "postgres";
-import { createHash, randomBytes } from "node:crypto";
+import { issueInvitation } from "./invitation.mjs";
+import { randomBytes } from "node:crypto";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { disposableDatabase } from "./disposable.mjs";
@@ -42,16 +43,11 @@ test("invitation and session endpoints", async (t) => {
     user: "pot_migrator", password: env.MIGRATION_PASSWORD, max: 1,
   });
   t.after(() => fixture.end());
-  async function invite(address, lifetime = 3600) {
-    const code = randomBytes(32).toString("hex");
-    const digest = createHash("sha256").update(code).digest("hex");
-    await fixture`insert into identity.invitation (email, digest, "expiresAt")
-      values (${address}, ${digest}, now() + ${lifetime} * interval '1 second')
-      on conflict (email) do update set digest = excluded.digest, "expiresAt" = excluded."expiresAt"`;
-    return code;
-  }
+  const invite = (address) => issueInvitation(fixture, address);
   await t.test("only the invited email can redeem a current code once", async () => {
-    assert.equal((await register(await invite(email, -10))).status, 403);
+    const expired = await invite(email);
+    await fixture`update identity.invitation set "expiresAt" = now() - interval '1 hour'`;
+    assert.equal((await register(expired)).status, 403);
     const code = await invite(email);
     assert.equal((await register(code, "bob@example.test")).status, 403);
     assert.equal((await register(code)).status, 201);
@@ -86,9 +82,10 @@ test("invitation and session endpoints", async (t) => {
     assert.equal((await plan(cookie)).status, 307);
   });
   await t.test("expired sessions cannot open the plan", async () => {
-    const cookie = alice;
-    await fixture`update identity.session set "expiresAt" = now() - interval '1 hour'`;
-    assert.equal((await plan(cookie)).status, 307);
+    await fixture`update identity.session set "expiresAt" = now() + interval '3 seconds'`;
+    assert.equal((await plan(alice)).status, 200);
+    await delay(3100);
+    assert.equal((await plan(alice)).status, 307);
   });
 
   await t.test("a rejected password does not consume the code", async () => {
@@ -97,5 +94,14 @@ test("invitation and session endpoints", async (t) => {
     const rejected = await post("sign-up/email", { email: address, code, password: "short" });
     assert.equal(rejected.status, 400);
     assert.equal((await register(code, address)).status, 201);
+  });
+  await t.test("repeated registration attempts are throttled", async () => {
+    let status;
+    for (let i = 0; i < 13; i++) {
+      status = (await register("0".repeat(64))).status;
+      if (status === 429) break;
+      assert.equal(status, 403);
+    }
+    assert.equal(status, 429);
   });
 });

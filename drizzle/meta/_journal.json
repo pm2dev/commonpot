@@ -15,6 +15,13 @@
       "when": 1797805644916,
       "tag": "0001_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797806041764,
+      "tag": "0002_workspace_owner",
+      "breakpoints": true
     }
   ]
 }

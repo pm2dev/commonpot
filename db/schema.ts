@@ -5,7 +5,7 @@ export const pot = pgSchema("pot");
 
 export const workspaces = pot.table("workspace", {
   id: uuid("id").defaultRandom().primaryKey(),
-  ownerId: text("owner_id").notNull().unique(),
+  ownerId: text("owner_id").notNull().unique().references(() => user.id),
   timezone: text("timezone").notNull(),
 }, () => [
   pgPolicy("owner_only", {

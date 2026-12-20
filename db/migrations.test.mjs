@@ -30,6 +30,8 @@ test("a second migration preserves exact cents and the workspace date", async (t
     return run(tx);
   });
   const workspace = await asOwner("alice", async (tx) => {
+    await tx`insert into identity."user" (id, name, email)
+      values ('alice', 'Alice', 'alice@example.test'), ('bob', 'Bob', 'bob@example.test')`;
     const [workspace] = await tx`
       insert into pot.workspace (owner_id, timezone) values ('alice', 'America/Chicago') returning id
     `;
