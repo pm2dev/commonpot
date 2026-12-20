@@ -9,6 +9,10 @@ test("a second migration preserves exact cents and the workspace date", async (t
   const env = {
     ...process.env,
     DB_PORT: "0",
+    // Local migrations must ignore inherited remote connection settings.
+    DB_HOST: "unreachable.invalid",
+    DB_NAME: "wrong_database",
+    RAILWAY_ENVIRONMENT_NAME: "",
     POSTGRES_PASSWORD: randomBytes(24).toString("hex"),
     MIGRATION_PASSWORD: randomBytes(24).toString("hex"),
     APP_PASSWORD: randomBytes(24).toString("hex"),
@@ -33,6 +37,9 @@ test("a second migration preserves exact cents and the workspace date", async (t
     host: "127.0.0.1", port: Number(env.DB_PORT), database: "commonpot",
     user: "pot_app", password: env.APP_PASSWORD, max: 1,
   });
+
+  const [version] = await sql`show server_version_num`;
+  assert.equal(version.server_version_num, "180007");
 
   const asOwner = (user, run) => sql.begin(async (tx) => {
     await tx`select set_config('pot.user_id', ${user}, true)`;
